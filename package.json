@@ -1,0 +1,57 @@
+{
+  "name": "vai-workflow-semantic-code-search",
+  "version": "1.0.0",
+  "description": "Search a codebase knowledge base using natural language, rerank results with a code-optimized model, and generate an explained summary with code snippets and references.",
+  "main": "workflow.json",
+  "keywords": [
+    "vai-workflow",
+    "voyageai-cli",
+    "rag",
+    "code-search",
+    "semantic-search",
+    "codebase",
+    "retrieval"
+  ],
+  "vai": {
+    "workflowVersion": "1.0",
+    "category": "retrieval",
+    "tags": ["code", "search", "reranking", "explanation"],
+    "minVaiVersion": "1.27.0",
+    "tools": ["query", "rerank", "generate"],
+    "inputs": {
+      "query": {
+        "type": "string",
+        "required": true,
+        "description": "Natural language description of what you're looking for in the codebase"
+      },
+      "collection": {
+        "type": "string",
+        "required": false,
+        "default": "codebase",
+        "description": "MongoDB collection containing embedded code documents"
+      },
+      "limit": {
+        "type": "number",
+        "required": false,
+        "default": 20,
+        "description": "Maximum number of code results to retrieve before reranking"
+      },
+      "topK": {
+        "type": "number",
+        "required": false,
+        "default": 5,
+        "description": "Number of results to keep after reranking"
+      }
+    }
+  },
+  "author": "Michael Lynn <michael.lynn@mongodb.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrlynn/vai-workflow-semantic-code-search"
+  },
+  "files": [
+    "workflow.json",
+    "README.md"
+  ]
+}

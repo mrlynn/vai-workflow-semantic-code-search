@@ -1,0 +1,69 @@
+{
+  "$schema": "https://vai.dev/schemas/workflow-v1.json",
+  "name": "Semantic Code Search",
+  "description": "Search a codebase knowledge base using natural language, rerank results with a code-optimized model, and generate an explained summary with code snippets and references.",
+  "version": "1.0.0",
+  "inputs": {
+    "query": {
+      "type": "string",
+      "description": "Natural language description of what you're looking for in the codebase",
+      "required": true
+    },
+    "collection": {
+      "type": "string",
+      "description": "MongoDB collection containing embedded code documents",
+      "default": "codebase"
+    },
+    "limit": {
+      "type": "number",
+      "description": "Maximum number of code results to retrieve before reranking",
+      "default": 20
+    },
+    "topK": {
+      "type": "number",
+      "description": "Number of results to keep after reranking",
+      "default": 5
+    }
+  },
+  "defaults": {},
+  "steps": [
+    {
+      "id": "search_code",
+      "name": "Search codebase",
+      "tool": "query",
+      "inputs": {
+        "query": "{{ inputs.query }}",
+        "collection": "{{ inputs.collection }}",
+        "limit": "{{ inputs.limit }}",
+        "rerank": false
+      }
+    },
+    {
+      "id": "rerank_results",
+      "name": "Rerank with code-aware model",
+      "tool": "rerank",
+      "inputs": {
+        "query": "{{ inputs.query }}",
+        "documents": "{{ search_code.output.results }}",
+        "model": "rerank-2.5",
+        "topK": "{{ inputs.topK }}"
+      }
+    },
+    {
+      "id": "explain",
+      "name": "Generate code explanation",
+      "tool": "generate",
+      "inputs": {
+        "prompt": "Based on the following code search results, explain how the codebase handles: {{ inputs.query }}\n\nInclude:\n1. A brief overview of the relevant code structure\n2. Key functions/classes involved with file paths\n3. How the pieces connect together\n4. Any notable patterns or potential issues",
+        "context": "{{ rerank_results.output.results }}",
+        "systemPrompt": "You are a senior software engineer reviewing code search results. Be precise, reference specific files and function names. Use code blocks for inline code references. Keep explanations clear and actionable."
+      }
+    }
+  ],
+  "output": {
+    "explanation": "{{ explain.output.text }}",
+    "topResults": "{{ rerank_results.output.results }}",
+    "totalMatches": "{{ search_code.output.resultCount }}",
+    "query": "{{ inputs.query }}"
+  }
+}
